@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Memelab Pixel — 8-bit mascot logo</title>
 <style>
-  :root{--bg:#07060d;--panel:#100c1c;--line:#251d3c;--ink:#f4f0ff;--dim:#9c8fc4;--gold:#ffcc23;--mint:#96fce4}
+  :root{--dim:#9c8fc4;--line:#251d3c;--ink:#f4f0ff}
   *{box-sizing:border-box;margin:0}
   body{background:#07060d;color:var(--ink);font-family:ui-sans-serif,system-ui,sans-serif;
        min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 14px 60px}
-  h1{font-size:26px;letter-spacing:-.4px;margin-bottom:4px}
-  .sub{color:var(--dim);font-size:12.5px;text-align:center;max-width:520px;line-height:1.6}
-  .stage{margin:18px 0;width:min(88vw,460px);image-rendering:pixelated;
-         border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
+  h1{font-size:26px;letter-spacing:-.4px}
+  .sub{color:var(--dim);font-size:12.5px;text-align:center;max-width:520px;line-height:1.6;margin-top:6px}
+  .stage{margin:18px 0;width:min(88vw,460px);border:1px solid var(--line);border-radius:14px;
+         overflow:hidden;background:#000}
   .stage svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
   .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   button{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#221a38;
@@ -23,163 +23,207 @@
 </head>
 <body>
 <h1>Memelab <span style="color:#ffcc23">Pixel</span></h1>
-<p class="sub">8-bit mascot generator. Hard pixel edges, bold black outline, golden pixel-stepped background, Chinese title top-left. No gradients, no 3D.</p>
+<p class="sub">8-bit mascot generator · random palette · random Chinese title · bold black outline computed on the pixel grid.</p>
 
 <div class="stage" id="stage"></div>
 <div class="row">
   <button class="primary" id="gen">🎲 Generate</button>
   <button id="dl">⬇ download svg</button>
 </div>
-<p class="hint">Press space to reroll · 1:1 square · renders a real 64×64 pixel grid as SVG rects</p>
+<p class="hint">Press space to reroll · 1:1 · 64×64 pixel grid, hard edges only</p>
 
 <script>
-/* ---------- pixel mascot (32 wide, 32 tall) ----------
-   k = outline black   w = white fur      y = yellow accent
-   p = pink            g = gold           b = black eye
-   . = transparent
------------------------------------------------------ */
-const MASCOT = {
-  cat: [
-    "................................",
-    "......kk.................kk......",
-    ".....kwwk...............kwwk.....",
-    "....kwwwwk.............kwwwwk....",
-    "....kwwwpk.............kpwwwk....",
-    "....kwwwwwwwwwwwwwwwwwwwwwwwk....",
-    "....kwwwwwwwwwwwwwwwwwwwwwwwk....",
-    "...kwwwwwwwwwwwwwwwwwwwwwwwwwk...",
-    "...kwwwwwwwwwwwwwwwwwwwwwwwwwk...",
-    "..kwwwwwwwkkkkkkkwwwwkkkkkkkwwwk..",
-    "..kwwwwwwkbbbbbbbkkwbbbbbbbkwwwk..",
-    "..kwwwwwkbbwwwwwbbkkbbwwwbbkwwwk..",
-    "..kwwwwwkbwwwwwwbbkkbwwwwbbkwwwk..",
-    "..kwwwwwkbbwwwwwbbkkbbwwwbbkwwwk..",
-    "..kwwwwwwkbbbbbbbkwwkbbbbbbbwwwwk.",
-    "..kwwwwwwwkkkkkkkwwwwkkkkkkkwwwwk.",
-    "..kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk.",
-    "...kwwwwwwwwwwkkkkwwwwwwwwwwwwk...",
-    "...kwwwwwwwwwwwkppkwwwwwwwwwwwk...",
-    "...kwwwwwwwwwkkkppkkkwwwwwwwwwk...",
-    "....kwwwwwwkkkkkkkkkkkwwwwwwwk....",
-    "....kwwwwwwkkwwwwwwkkkwwwwwwwk....",
-    "....kwwwwwwkkkkkkkkkkkwwwwwwwk....",
-    ".....kwwwwwwwwwwwwwwwwwwwwwwwk....",
-    ".....kwwwwwwwwwwwwwwwwwwwwwwk.....",
-    "......kwwwwwwwwwwwwwwwwwwwwk......",
-    ".......kkwwwwwwwwwwwwwwwwkk.......",
-    ".........kkkwwwwwwwwwwkkk.........",
-    "............kkkkkkkkkk............",
-    ".................................."
-  ],
-  frog: [
-    "................................",
-    "....kkkk................kkkk....",
-    "...kwwwwk..............kwwwwk...",
-    "..kwwwwwwk............kwwwwwwk..",
-    "..kwwkkwwk............kwwkkwwk..",
-    "..kwkbbkwk............kwkbbkwk..",
-    "..kwkbbkwk............kwkbbkwk..",
-    "..kwwkkwwk............kwwkkwwk..",
-    "..kwwwwwwk............kwwwwwwk..",
-    "...kwwwwk..............kwwwwk...",
-    "....kkkk................kkkk....",
-    "....kwwwwwwwwwwwwwwwwwwwwwwk....",
-    "..kwwwwwwwwwwwwwwwwwwwwwwwwwwk..",
-    ".kwwwwwwwwwwwwwwwwwwwwwwwwwwwwk.",
-    ".kwwwwwwwwwwwwwwwwwwwwwwwwwwwwk.",
-    ".kwwwwwwwkkkkkkkkkkkkwwwwwwwwwwk.",
-    ".kwwwwwwkkwwwwwwwwwwkkwwwwwwwwwk.",
-    ".kwwwwwkkwwwwwwwwwwwwkkwwwwwwwwk.",
-    ".kwwwwkkwwwwwwwwwwwwwwkkwwwwwwwk.",
-    ".kwwwwkkwwwwwwwwwwwwwwkkwwwwwwwk.",
-    ".kwwwwwkkwwwwwwwwwwwwkkwwwwwwwwk.",
-    ".kwwwwwwkkwwwwwwwwwwkkwwwwwwwwwk.",
-    ".kwwwwwwwkkkkkkkkkkkkwwwwwwwwwwk.",
-    ".kwwwwwwwwwwwwwwwwwwwwwwwwwwwwk.",
-    "..kwwwwwwwwwwwwwwwwwwwwwwwwwwk..",
-    "..kkwwwwwwwwwwwwwwwwwwwwwwwwkk..",
-    "....kkwwwwwwwwwwwwwwwwwwkkkk....",
-    "......kkkkkkkkkkkkkkkkkk........",
-    "................................"
-  ]
-};
+/* ============================================================
+   pixel mascot: shapes on a 40x40 grid, outline by dilation
+   ============================================================ */
+const N = 40;                 // grid
+const OUT = '#000000';
 
-const PAL = {
-  cat:  { bg:'#ffcc23', bg2:'#e0a80c', fur:'#fdfaf3', outline:'#000000', pink:'#ff7f9e', gold:'#ffb300' },
-  frog: { bg:'#ffcc23', bg2:'#e0a80c', fur:'#7ee08a', outline:'#000000', pink:'#ff7f9e', gold:'#ffb300' },
-  bear: { bg:'#ffcc23', bg2:'#e0a80c', fur:'#d9a76a', outline:'#000000', pink:'#ff7f9e', gold:'#ffb300' }
-};
+const PALETTES = [
+  { name:'gold',   bg:'#ffcc23', bg2:'#e0a80c', fur:'#fdfaf3', fur2:'#d9d2c4', acc:'#ffb300', tip:'#000000' },
+  { name:'mint',   bg:'#5ee0b0', bg2:'#33b78c', fur:'#fdfaf3', fur2:'#cfe8de', acc:'#0b6b52', tip:'#04231b' },
+  { name:'pink',   bg:'#ff7fa8', bg2:'#e0527c', fur:'#fff6f9', fur2:'#f0cdd8', acc:'#7a0f31', tip:'#2b0512' },
+  { name:'blue',   bg:'#5aa9ff', bg2:'#2f78cc', fur:'#fdfaf3', fur2:'#cbd9ea', acc:'#0f2f6b', tip:'#050d1f' },
+  { name:'purple', bg:'#a884ff', bg2:'#7b52e0', fur:'#fdfaf3', fur2:'#d7c9ea', acc:'#3a1a7a', tip:'#0e0524' },
+  { name:'red',    bg:'#ff6b5e', bg2:'#d13d31', fur:'#fff8f2', fur2:'#f0d5cf', acc:'#7a1008', tip:'#2b0402' },
+  { name:'lime',   bg:'#c6f04a', bg2:'#98c41f', fur:'#fdfaf3', fur2:'#e0e8c9', acc:'#3d5a06', tip:'#0f1700' }
+];
 
-const TITLE = ['招财', '好运', '幸运', '发财'];
+const TITLES = ['招财','好运','幸运','发财','猫猫','旺财','大赚','上岸','福气','金元'];
 
-let current = null;
+/* ---- tiny pixel drawing helpers on a boolean grid ---- */
+function newGrid(){ return Array.from({length:N}, () => new Array(N).fill(null)); }
+function blob(g, cx, cy, rx, ry, val){
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++){
+      const dx = (x - cx) / rx, dy = (y - cy) / ry;
+      if (dx*dx + dy*dy <= 1) g[y][x] = val;
+    }
+}
+function tri(g, x1,y1,x2,y2,x3,y3, val){
+  const s = (a,b,c,d,e,f) => (a-e)*(d-f) - (b-f)*(c-e);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const d1 = s(x,y,x1,y1,x2,y2), d2 = s(x,y,x2,y2,x3,y3), d3 = s(x,y,x3,y3,x1,y1);
+    const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+    if (!(neg && pos)) g[y][x] = val;
+  }
+}
+function rect(g, x0,y0,x1,y1, val){
+  for (let y=Math.max(0,y0); y<Math.min(N,y1); y++)
+    for (let x=Math.max(0,x0); x<Math.min(N,x1); x++) g[y][x] = val;
+}
+function dot(g, x, y, w, h, val){ rect(g, x, y, x+w, y+h, val); }
 
+/* ---- build a mascot mask (true = filled) ---- */
+function mascotMask(kind){
+  const g = newGrid();
+  const put = (cx,cy,rx,ry) => blob(g, cx, cy, rx, ry, 1);
+
+  if (kind === 'cat'){
+    put(20, 22, 13, 12);                       // head
+    tri(g, 8,12, 7,2, 17,10, 1);               // left ear
+    tri(g, 32,12, 33,2, 23,10, 1);             // right ear
+    put(20, 36, 10, 6);                        // body
+  } else if (kind === 'frog'){
+    put(20, 24, 14, 11);
+    put(11, 12, 6, 6); put(29, 12, 6, 6);      // eye bumps
+    put(20, 36, 11, 6);
+  } else if (kind === 'bear'){
+    put(20, 22, 13, 12);
+    put(9, 11, 5, 5); put(31, 11, 5, 5);       // round ears
+    put(20, 36, 10, 6);
+  } else if (kind === 'duck'){
+    put(20, 20, 11, 11);
+    put(20, 34, 12, 8);
+  } else if (kind === 'ghost'){
+    put(20, 20, 12, 14);
+    rect(g, 8, 30, 32, 38, 1);
+  } else { // blob
+    put(20, 22, 13, 13);
+    put(20, 36, 9, 6);
+  }
+  return g;
+}
+
+/* ---- dilate to make a 1px black outline ---- */
+function outline(mask){
+  const o = newGrid();
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    if (mask[y][x]) continue;
+    let near = false;
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const nx = x+dx, ny = y+dy;
+      if (nx>=0 && ny>=0 && nx<N && ny<N && mask[ny][nx]) { near = true; break; }
+    }
+    if (near) o[y][x] = 1;
+  }
+  return o;
+}
+
+/* ---- render ---- */
 function render(){
-  const kind = Math.random() < .5 ? 'cat' : 'frog';
-  const pal = PAL[kind];
-  // normalisasi grid ke 32 kolom supaya pixel-nya rapi
-  const W0 = 32;
-  const grid = MASCOT[kind].map(r => (r + '.').repeat(40).slice(0, W0));
-  const H = grid.length, W = W0;
-  const SIZE = 64;                 // 64x64 pixel canvas
-  const PX = 1;
+  const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+  const kind = ['cat','frog','bear','duck','ghost','blob'][Math.floor(Math.random() * 6)];
+  const showTitle = Math.random() < 0.55;
+  const title = TITLES[Math.floor(Math.random() * TITLES.length)];
+  const mascotLeft = Math.random() < 0.35;
+  const acc = ['coin','crown','none','none'][Math.floor(Math.random() * 4)];
 
-  // pixel-stepped rounded square background
-  let bg = `<rect width="${SIZE}" height="${SIZE}" fill="#000"/>`;
-  const R = 4;                     // corner radius in pixels (stepped)
-  for (let y = 0; y < SIZE; y++){
+  const mask = mascotMask(kind);
+  const outl = outline(mask);
+
+  // background: pixel-stepped rounded square on a 64x64 canvas
+  const S = 64, R = 5;
+  let bg = `<rect width="${S}" height="${S}" fill="#000"/>`;
+  for (let y = 0; y < S; y++){
     let inset = 0;
     if (y < R) inset = R - y;
-    else if (y >= SIZE - R) inset = y - (SIZE - 1 - R);
-    if (inset > 0) inset = inset;  // stair-step: keep integer steps
-    const x0 = inset, w = SIZE - inset * 2;
-    const shade = (y < 6) ? pal.bg : pal.bg;
-    bg += `<rect x="${x0}" y="${y}" width="${w}" height="1" fill="${shade}"/>`;
+    else if (y >= S - R) inset = y - (S - 1 - R);
+    bg += `<rect x="${inset}" y="${y}" width="${S - inset*2}" height="1" fill="${pal.bg}"/>`;
   }
-  // subtle darker bottom band (flat, no gradient)
-  for (let y = SIZE - 10; y < SIZE; y++){
-    const inset = y >= SIZE - R ? y - (SIZE - 1 - R) : 0;
-    bg += `<rect x="${inset}" y="${y}" width="${SIZE - inset * 2}" height="1" fill="${pal.bg2}"/>`;
+  // flat darker band at the bottom (no gradient)
+  for (let y = S - 9; y < S; y++){
+    const inset = y >= S - R ? y - (S - 1 - R) : 0;
+    bg += `<rect x="${inset}" y="${y}" width="${S - inset*2}" height="1" fill="${pal.bg2}"/>`;
   }
-  // pixel outline frame
-  bg += `<rect x="0" y="0" width="${SIZE}" height="${SIZE}" fill="none"/>`;
 
-  // mascot: scale 32x32 -> 52x52, placed lower-right
-  const scale = 1.5;
-  const offX = 8, offY = 15;
+  // mascot placement: scale 40 -> ~48px, offset
+  const scale = 1.35;
+  const offX = mascotLeft ? 4 : 8;
+  const offY = 12;
+  const P = (v) => (v * scale + 0).toFixed(2);
+
   let body = '';
-  for (let y = 0; y < H; y++){
-    for (let x = 0; x < W; x++){
-      const c = grid[y][x];
-      if (c === '.') continue;
-      const col = c === 'k' ? pal.outline : c === 'w' ? pal.fur :
-                  c === 'b' ? pal.outline : c === 'p' ? pal.pink :
-                  c === 'y' ? pal.gold : c === 'g' ? pal.gold : pal.outline;
-      body += `<rect x="${(x * scale + offX).toFixed(2)}" y="${(y * scale + offY).toFixed(2)}" width="${scale}" height="${scale}" fill="${col}"/>`;
+  for (let y = 0; y < N; y++){
+    for (let x = 0; x < N; x++){
+      if (!mask[y][x] && !outl[y][x]) continue;
+      const py = y * scale + offY;
+      const px = x * scale + offX;
+      if (outl[y][x] && !mask[y][x]){
+        body += `<rect x="${px.toFixed(2)}" y="${py.toFixed(2)}" width="${scale}" height="${scale}" fill="${OUT}"/>`;
+      } else {
+        // shade: bottom third uses fur2
+        const col = (y > N * 0.62) ? pal.fur2 : pal.fur;
+        body += `<rect x="${px.toFixed(2)}" y="${py.toFixed(2)}" width="${scale}" height="${scale}" fill="${col}"/>`;
+      }
     }
   }
 
-  // pixel title top-left (blocky, hard edges — uses monospace font, crispEdges)
-  const title = TITLE[Math.floor(Math.random() * TITLE.length)];
-  const txt = `<text x="4" y="13" font-family="ui-monospace,monospace" font-size="9"
-      font-weight="900" fill="#000" letter-spacing="0" shape-rendering="crispEdges">${title}</text>
-    <text x="4" y="13" font-family="ui-monospace,monospace" font-size="9"
-      font-weight="900" fill="#000" letter-spacing="0" opacity="0" shape-rendering="crispEdges">${title}</text>`;
+  // eyes / mouth as pixels (use the mascot's own coordinate space)
+  const eyeY = kind === 'frog' ? 16 : 22;
+  const eyeLX = kind === 'frog' ? 12 : 14, eyeRX = kind === 'frog' ? 28 : 26;
+  const eyeBig = (kind === 'frog' || kind === 'ghost');
+  const eW = eyeBig ? 4 : 4, eH = eyeBig ? 5 : 5;
+  const eyes = `
+    <rect x="${(eyeLX*scale+offX).toFixed(2)}" y="${((eyeY-2)*scale+offY).toFixed(2)}" width="${(eW*scale).toFixed(2)}" height="${(eH*scale).toFixed(2)}" fill="${OUT}"/>
+    <rect x="${(eyeRX*scale+offX).toFixed(2)}" y="${((eyeY-2)*scale+offY).toFixed(2)}" width="${(eW*scale).toFixed(2)}" height="${(eH*scale).toFixed(2)}" fill="${OUT}"/>
+    <rect x="${((eyeLX+1)*scale+offX).toFixed(2)}" y="${((eyeY-1)*scale+offY).toFixed(2)}" width="${(scale).toFixed(2)}" height="${(scale).toFixed(2)}" fill="#ffffff"/>
+    <rect x="${((eyeRX+1)*scale+offX).toFixed(2)}" y="${((eyeY-1)*scale+offY).toFixed(2)}" width="${(scale).toFixed(2)}" height="${(scale).toFixed(2)}" fill="#ffffff"/>`;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}"
-      width="1024" height="1024" shape-rendering="crispEdges">
-      ${bg}${body}${txt}</svg>`;
+  const mouthY = eyeY + 9;
+  const mouth = kind === 'frog'
+    ? `<rect x="${(16*scale+offX).toFixed(2)}" y="${(mouthY*scale+offY).toFixed(2)}" width="${(8*scale).toFixed(2)}" height="${(scale*1.4).toFixed(2)}" fill="${OUT}"/>
+       <rect x="${(18*scale+offX).toFixed(2)}" y="${((mouthY+2)*scale+offY).toFixed(2)}" width="${(4*scale).toFixed(2)}" height="${(scale*1.2).toFixed(2)}" fill="#ff7f9e"/>`
+    : `<rect x="${(19*scale+offX).toFixed(2)}" y="${(mouthY*scale+offY).toFixed(2)}" width="${(2*scale).toFixed(2)}" height="${(2*scale).toFixed(2)}" fill="${OUT}"/>
+       <rect x="${(17*scale+offX).toFixed(2)}" y="${((mouthY+1)*scale+offY).toFixed(2)}" width="${(scale*2).toFixed(2)}" height="${(scale).toFixed(2)}" fill="${OUT}"/>
+       <rect x="${(22*scale+offX).toFixed(2)}" y="${((mouthY+1)*scale+offY).toFixed(2)}" width="${(scale*2).toFixed(2)}" height="${(scale).toFixed(2)}" fill="${OUT}"/>`;
 
-  current = { svg, title, kind };
+  // cheek blush
+  const cheek = `
+    <rect x="${(10*scale+offX).toFixed(2)}" y="${((eyeY+6)*scale+offY).toFixed(2)}" width="${(3*scale).toFixed(2)}" height="${(scale*1.4).toFixed(2)}" fill="#ff9fbe" opacity=".85"/>
+    <rect x="${(28*scale+offX).toFixed(2)}" y="${((eyeY+6)*scale+offY).toFixed(2)}" width="${(3*scale).toFixed(2)}" height="${(scale*1.4).toFixed(2)}" fill="#ff9fbe" opacity=".85"/>`;
+
+  // accessory
+  let accEl = '';
+  if (acc === 'coin'){
+    accEl = `<g>
+      <rect x="46" y="40" width="14" height="14" fill="${OUT}"/>
+      <rect x="47" y="41" width="12" height="12" fill="${pal.acc}"/>
+      <rect x="51" y="45" width="4" height="4" fill="${pal.tip}"/></g>`;
+  } else if (acc === 'crown'){
+    accEl = `<g>
+      <rect x="${(offX + 12*scale).toFixed(2)}" y="${(offY - 4).toFixed(2)}" width="${(12*scale).toFixed(2)}" height="${(3*scale).toFixed(2)}" fill="${OUT}"/>
+      <rect x="${(offX + 13*scale).toFixed(2)}" y="${(offY - 1).toFixed(2)}" width="${(10*scale).toFixed(2)}" height="${(2*scale).toFixed(2)}" fill="${pal.acc}"/></g>`;
+  }
+
+  const titleEl = showTitle
+    ? `<text x="3" y="11" font-family="ui-monospace,'Noto Sans CJK SC',monospace" font-size="8" font-weight="900"
+         fill="${pal.tip}" shape-rendering="crispEdges">${title}</text>`
+    : '';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="1024" height="1024"
+      shape-rendering="crispEdges">${bg}${body}${eyes}${cheek}${mouth}${accEl}${titleEl}</svg>`;
+
   document.getElementById('stage').innerHTML = svg;
+  window.__last = svg;
 }
 
 document.getElementById('gen').onclick = render;
 document.getElementById('dl').onclick = () => {
-  if (!current) return;
-  const blob = new Blob([current.svg], { type: 'image/svg+xml' });
+  if (!window.__last) return;
+  const b = new Blob([window.__last], { type: 'image/svg+xml' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = URL.createObjectURL(b);
   a.download = 'memelab-pixel.svg';
   a.click();
 };
