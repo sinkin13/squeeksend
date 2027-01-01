@@ -117,8 +117,10 @@ let current = null;
 function render(){
   const kind = Math.random() < .5 ? 'cat' : 'frog';
   const pal = PAL[kind];
-  const grid = MASCOT[kind];
-  const H = grid.length, W = grid[0].length;
+  // normalisasi grid ke 32 kolom supaya pixel-nya rapi
+  const W0 = 32;
+  const grid = MASCOT[kind].map(r => (r + '.').repeat(40).slice(0, W0));
+  const H = grid.length, W = W0;
   const SIZE = 64;                 // 64x64 pixel canvas
   const PX = 1;
 
