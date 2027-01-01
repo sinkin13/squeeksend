@@ -313,7 +313,7 @@ function svgLogo(spec){
     accEl = `<g transform="translate(408,300) rotate(8)">
       <circle r="54" fill="url(#${id}acc)" stroke="${dark}" stroke-width="5"/>
       <circle r="42" fill="none" stroke="${dark}" stroke-width="3" opacity=".45"/>
-      <text x="0" y="14" text-anchor="middle" font-size="44" font-weight="800" fill="${dark}" font-family="system-ui,sans-serif">${tick.slice(0,1)}</text>
+      <path d="M0 -26 L7 -8 L26 -8 L11 3 L17 22 L0 11 L-17 22 L-11 3 L-26 -8 L-7 -8 Z" fill="${dark}" opacity=".85"/>
     </g>`;
   } else if (acc === 'crown'){
     accEl = `<g transform="translate(256,64)">
