@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memelab — generate a memecoin in one click</title>
+<meta name="description" content="Name, ticker, logo and description for your next memecoin. Procedural SVG art, three languages, nothing uploaded, no API.">
+<style>
+  :root{
+    --bg:#07060d; --panel:#100c1c; --line:#251d3c; --ink:#f4f0ff; --dim:#9c8fc4;
+    --mint:#96fce4; --mint2:#3fc9a6; --gold:#ffd78a; --violet:#b48cff; --hot:#ff8f85;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{
+    background:radial-gradient(1200px 560px at 50% -12%,#2a1d4e,#07060d 62%);
+    color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100vh;padding:22px 14px 70px;display:flex;flex-direction:column;align-items:center;
+  }
+  header{text-align:center;margin-bottom:16px}
+  .kicker{font-size:10px;letter-spacing:.34em;color:var(--dim)}
+  h1{font-size:clamp(28px,6vw,44px);letter-spacing:-1.2px;margin:8px 0 6px;font-weight:800}
+  h1 span{background:linear-gradient(120deg,var(--mint),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:13px;max-width:520px;margin:0 auto;line-height:1.65}
+
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);
+         background:#221a38;color:var(--ink);padding:12px 18px;transition:.15s}
+  button:hover{border-color:var(--mint2);transform:translateY(-1px)}
+  button.primary{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#06231c;border:none;font-weight:800;
+                 padding:14px 26px;font-size:15px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:none;border-radius:0;padding:12px 16px;background:transparent;color:var(--dim);font-size:13px}
+  .seg button.on{background:#221a38;color:var(--mint)}
+
+  .wrap{width:100%;max-width:920px;margin-top:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;
+        display:grid;grid-template-columns:220px 1fr;gap:20px;margin-bottom:14px}
+  @media(max-width:680px){.card{grid-template-columns:1fr}}
+  .art{position:relative;border-radius:14px;overflow:hidden;background:#120e20;display:grid;place-items:center}
+  .art svg{width:100%;height:auto;display:block}
+  .art .tools{position:absolute;bottom:6px;right:6px;display:flex;gap:5px}
+  .art .tools button{padding:6px 10px;font-size:11px;border-radius:9px;background:#0a0716d9;backdrop-filter:blur(6px)}
+
+  .meta{display:flex;flex-direction:column;gap:12px}
+  .name{font-size:clamp(22px,4vw,32px);font-weight:800;letter-spacing:-.6px;line-height:1.1}
+  .ticker{font-family:var(--mono);font-size:15px;color:var(--gold);letter-spacing:.08em}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+       border-top:1px solid #ffffff08;padding-top:12px}
+  .row:first-of-type{border-top:none;padding-top:0}
+  .lab{font-size:9px;letter-spacing:.2em;color:var(--dim);margin-bottom:4px}
+  .desc{font-size:13.5px;line-height:1.7;color:#ded6f5;white-space:pre-line;flex:1}
+  .cp{flex:0 0 auto;padding:7px 11px;font-size:11px;border-radius:9px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .tag{font-size:10px;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line);
+       border-radius:999px;padding:3px 9px}
+  .hint{font-size:11px;color:var(--dim);text-align:center;margin-top:16px;line-height:1.7}
+  footer{margin-top:26px;font-size:11px;color:#6a6088;text-align:center;line-height:1.7;max-width:560px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+         background:var(--mint);color:#06231c;font-weight:700;font-size:12.5px;padding:10px 18px;
+         border-radius:999px;transition:.25s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">MEMELAB · NO API · NOTHING UPLOADED</div>
+  <h1>Meme<span>lab</span></h1>
+  <p class="sub">One click gives you a name, a ticker, a logo drawn in code, and a description in three languages. Everything is generated in your browser — nothing leaves it.</p>
+</header>
+
+<div class="controls">
+  <button class="primary" id="gen">🎲 Generate</button>
+  <div class="seg" id="lang">
+    <button data-l="en" class="on">EN</button>
+    <button data-l="id">ID</button>
+    <button data-l="cn">中文</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="art" id="art"></div>
+    <div class="meta">
+      <div>
+        <div class="name" id="name">—</div>
+        <div class="ticker" id="ticker">—</div>
+      </div>
+      <div class="tags" id="tags"></div>
+      <div class="row">
+        <div style="flex:1">
+          <div class="lab">DESCRIPTION</div>
+          <div class="desc" id="desc">—</div>
+        </div>
+        <button class="cp" id="cpdesc">copy</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Press <span style="font-family:var(--mono)">space</span> or click Generate for a new one · logo is a real SVG (download it) · no wallet, no network, no tracking</div>
+</div>
+
+<footer>
+  Built for the memecoin trenches. The logo is procedural SVG — every reroll is a new animal, palette and
+  accessory. Names and descriptions are template-generated and meant to be edited before you ship.
+</footer>
+
+<div class="toast" id="toast">copied ✓</div>
+
+<script>
+/* ============================================================
+   MEMELAB — offline memecoin generator
+   ============================================================ */
+
+/* ---- seeded rng so a reroll is reproducible from its name ---- */
+let rand = Math.random;
+function rng32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const pick = a => a[Math.floor(rand() * a.length)];
+
+/* ---------------- name banks ---------------- */
+const NAMES = {
+  en: {
+    a: ['Lucky','Sleepy','Feral','Golden','Lazy','Moon','Dusty','Frozen','Silent','Viral','Tiny','Cosmic',
+        'Iron','Velvet','Hollow','Rogue','Spicy','Humble','Rapid','Neon','Ancient','Dripping','Sunken','Electric'],
+    b: ['Cat','Frog','Potato','Candle','Hamster','Whale','Ghost','Penguin','Raccoon','Sardine','Pigeon','Otter',
+        'Moth','Llama','Crab','Snail','Bison','Sparrow','Koala','Duck','Badger','Yak','Heron','Capybara'],
+    tick: ['LUCK','NMBR','POT','LIT','HAM','WHL','GHS','PNG','RCN','SRD','PIG','OTR','MTH','LLM','CRB','SNL']
+  },
+  id: {
+    a: ['Sial','Tidur','Liar','Emas','Malas','Bulan','Debu','Beku','Senyap','Viral','Kecil','Kosmis',
+        'Besi','Beludru','Lubang','Nakal','Pedas','Santai','Kilat','Neon','Purba','Tiris','Karung','Listrik'],
+    b: ['Kucing','Katak','Kentang','Lilin','Hamster','Paus','Hantu','Pinguin','Rakun','Sarden','Merpati','Berang',
+        'Ngengat','Lama','Kepiting','Siput','Bison','Gereja','Koala','Bebek','Musang','Yak','Bangau','Kapi'],
+    tick: ['SIAL','TDR','KNT','LLN','HAM','PAUS','HNT','PNG','RKN','SRD','MRP','BRS','NGT','LMA','KPG','SPT']
+  },
+  cn: {
+    a: ['招财','爱睡','野性','黄金','懒','月亮','灰尘','冰','安静','爆红','小','宇宙',
+        '铁','天鹅绒','空洞','流氓','辣','朴素','闪电','霓虹','古老','滴水','沉没','电'],
+    b: ['猫','青蛙','土豆','蜡烛','仓鼠','鲸鱼','幽灵','企鹅','浣熊','沙丁鱼','鸽子','水獭',
+        '蛾','羊驼','螃蟹','蜗牛','野牛','麻雀','考拉','鸭子','獾','牦牛','苍鹭','水豚'],
+    tick: ['CAI','SHUI','YE','HUANG','LAN','YUE','HUI','BING','JING','BAO','XIAO','YU']
+  }
+};
+
+/* ---------------- logos ---------------- */
+const ANIMALS = ['cat','frog','bear','ghost','penguin','whale'];
+const PALETTES = [
+  { fur:'#ffffff', fur2:'#e8e1f0', accent:'#ffd166', dark:'#1b1330', bg1:'#2a1f4d', bg2:'#0a0716' },
+  { fur:'#96fce4', fur2:'#4fd4b6', accent:'#ffd78a', dark:'#07231f', bg1:'#0f2a2c', bg2:'#050b0d' },
+  { fur:'#ffb3c7', fur2:'#f27fa4', accent:'#ffe9a8', dark:'#2a0f1c', bg1:'#3a1430', bg2:'#0d050a' },
+  { fur:'#b48cff', fur2:'#8a5cf0', accent:'#96fce4', dark:'#170d2a', bg1:'#2a1a47', bg2:'#08050f' },
+  { fur:'#ffd166', fur2:'#e0a923', accent:'#ff8f85', dark:'#2a1c05', bg1:'#3a2708', bg2:'#0d0903' },
+  { fur:'#8cc4ff', fur2:'#5a9de0', accent:'#ffd78a', dark:'#08182b', bg1:'#0f2440', bg2:'#04080d' },
+  { fur:'#f4f0ff', fur2:'#cfc3ea', accent:'#3fc9a6', dark:'#141024', bg1:'#221a3d', bg2:'#06050c' }
+];
+const ACCESSORIES = ['coin','crown','laser','cap','bell','none'];
+
+function svgLogo(spec){
+  const { animal, pal, acc, tick, seed } = spec;
+  const r = rng32(seed);
+  const id = 'g' + seed.toString(36);
+  const fur = pal.fur, fur2 = pal.fur2, acc_c = pal.accent, dark = pal.dark;
+
+  let ears = '', face = '', extra = '', accEl = '';
+
+  if (animal === 'cat' || animal === 'bear' || animal === 'frog'){
+    ears = `
+      <path d="M152 150 L128 60 L218 116 Z" fill="url(#${id}fur)"/>
+      <path d="M360 150 L384 60 L294 116 Z" fill="url(#${id}fur)"/>
+      <path d="M160 140 L146 86 L200 122 Z" fill="${acc_c}" opacity=".55"/>
+      <path d="M352 140 L366 86 L312 122 Z" fill="${acc_c}" opacity=".55"/>`;
+  } else if (animal === 'penguin'){
+    ears = '';
+  } else if (animal === 'whale'){
+    ears = `
+      <path d="M182 130 q-26 -46 12 -60 q10 34 34 40 Z" fill="url(#${id}fur)" opacity=".9"/>`;
+  }
+
+  if (animal === 'cat'){
+    face = `
+      <ellipse cx="256" cy="196" rx="132" ry="112" fill="url(#${id}fur)"/>
+      <ellipse cx="206" cy="196" rx="22" ry="26" fill="${dark}"/>
+      <ellipse cx="306" cy="196" rx="22" ry="26" fill="${dark}"/>
+      <circle cx="198" cy="187" r="7" fill="#fff"/><circle cx="298" cy="187" r="7" fill="#fff"/>
+      <path d="M248 226 L264 226 L256 236 Z" fill="#ff8fa3"/>
+      <path d="M256 236 q-14 18 -26 6" fill="none" stroke="${fur2}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M256 236 q14 18 26 6" fill="none" stroke="${fur2}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M124 196 L74 184" stroke="${fur2}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M124 216 L72 220" stroke="${fur2}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M388 196 L438 184" stroke="${fur2}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M388 216 L440 220" stroke="${fur2}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  if (animal === 'bear'){
+    face = `
+      <ellipse cx="256" cy="196" rx="136" ry="118" fill="url(#${id}fur)"/>
+      <circle cx="152" cy="118" r="42" fill="url(#${id}fur)"/>
+      <circle cx="360" cy="118" r="42" fill="url(#${id}fur)"/>
+      <circle cx="152" cy="118" r="22" fill="${acc_c}" opacity=".45"/>
+      <circle cx="360" cy="118" r="22" fill="${acc_c}" opacity=".45"/>
+      <ellipse cx="256" cy="232" rx="58" ry="46" fill="${fur2}" opacity=".8"/>
+      <circle cx="206" cy="188" r="19" fill="${dark}"/><circle cx="306" cy="188" r="19" fill="${dark}"/>
+      <circle cx="199" cy="181" r="6" fill="#fff"/><circle cx="299" cy="181" r="6" fill="#fff"/>
+      <ellipse cx="256" cy="222" rx="13" ry="9" fill="${dark}"/>
+      <path d="M256 231 q-16 16 -28 4" fill="none" stroke="${dark}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M256 231 q16 16 28 4" fill="none" stroke="${dark}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  if (animal === 'frog'){
+    face = `
+      <ellipse cx="256" cy="220" rx="146" ry="104" fill="url(#${id}fur)"/>
+      <circle cx="182" cy="136" r="52" fill="url(#${id}fur)"/>
+      <circle cx="330" cy="136" r="52" fill="url(#${id}fur)"/>
+      <circle cx="182" cy="136" r="29" fill="#fff"/><circle cx="330" cy="136" r="29" fill="#fff"/>
+      <circle cx="182" cy="136" r="17" fill="${dark}"/><circle cx="330" cy="136" r="17" fill="${dark}"/>
+      <path d="M176 250 q80 56 160 0" fill="none" stroke="${dark}" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="120" cy="216" r="9" fill="${acc_c}" opacity=".5"/>
+      <circle cx="392" cy="216" r="9" fill="${acc_c}" opacity=".5"/>`;
+  }
+  if (animal === 'ghost'){
+    face = `
+      <path d="M132 236 q0 -132 124 -132 q124 0 124 132 l0 92 q-30 -30 -54 0 q-26 -30 -54 0 q-26 -30 -56 0 q-24 -30 -52 0 Z" fill="url(#${id}fur)" opacity=".95"/>
+      <ellipse cx="212" cy="200" rx="18" ry="24" fill="${dark}"/>
+      <ellipse cx="300" cy="200" rx="18" ry="24" fill="${dark}"/>
+      <ellipse cx="256" cy="248" rx="22" ry="15" fill="${dark}"/>
+      <path d="M196 166 q16 -14 32 -4" stroke="${fur2}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M316 166 q-16 -14 -32 -4" stroke="${fur2}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  }
+  if (animal === 'penguin'){
+    face = `
+      <ellipse cx="256" cy="212" rx="128" ry="118" fill="url(#${id}fur)"/>
+      <ellipse cx="256" cy="228" rx="88" ry="92" fill="#ffffff"/>
+      <circle cx="220" cy="182" r="15" fill="${dark}"/><circle cx="292" cy="182" r="15" fill="${dark}"/>
+      <path d="M228 210 L284 210 L256 242 Z" fill="${acc_c}"/>
+      <path d="M166 260 q-46 -10 -34 -46" stroke="url(#${id}fur)" stroke-width="26" fill="none" stroke-linecap="round"/>
+      <path d="M346 260 q46 -10 34 -46" stroke="url(#${id}fur)" stroke-width="26" fill="none" stroke-linecap="round"/>`;
+  }
+  if (animal === 'whale'){
+    face = `
+      <path d="M62 268 q30 -128 194 -128 q164 0 194 128 q-30 62 -194 62 q-164 0 -194 -62 Z" fill="url(#${id}fur)"/>
+      <path d="M420 300 q56 4 66 44 q-52 8 -84 -22 Z" fill="url(#${id}fur)"/>
+      <circle cx="184" cy="212" r="18" fill="${dark}"/><circle cx="304" cy="212" r="18" fill="${dark}"/>
+      <circle cx="178" cy="205" r="6" fill="#fff"/><circle cx="298" cy="205" r="6" fill="#fff"/>
+      <path d="M196 288 q60 26 122 0" fill="none" stroke="${dark}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M250 104 q-10 -40 16 -56 M262 104 q16 -34 46 -40" stroke="${acc_c}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  }
+
+  /* accessory */
+  if (acc === 'coin'){
+    accEl = `<g transform="translate(408,300) rotate(8)">
+      <circle r="54" fill="url(#${id}acc)" stroke="${dark}" stroke-width="5"/>
+      <circle r="42" fill="none" stroke="${dark}" stroke-width="3" opacity=".45"/>
+      <text x="0" y="14" text-anchor="middle" font-size="44" font-weight="800" fill="${dark}" font-family="system-ui,sans-serif">${tick.slice(0,1)}</text>
+    </g>`;
+  } else if (acc === 'crown'){
+    accEl = `<g transform="translate(256,64)">
+      <path d="M-62 34 L-74 -30 L-30 4 L0 -46 L30 4 L74 -30 L62 34 Z" fill="url(#${id}acc)" stroke="${dark}" stroke-width="5"/>
+      <circle cx="-74" cy="-34" r="9" fill="${acc_c}"/><circle cx="0" cy="-52" r="10" fill="${acc_c}"/><circle cx="74" cy="-34" r="9" fill="${acc_c}"/>
+    </g>`;
+  } else if (acc === 'laser'){
+    accEl = `<g opacity=".95">
+      <path d="M186 196 L60 150" stroke="#ff4d5e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M306 196 L432 150" stroke="#ff4d5e" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="186" cy="196" r="15" fill="#ff4d5e" opacity=".55"/>
+      <circle cx="306" cy="196" r="15" fill="#ff4d5e" opacity=".55"/>
+    </g>`;
+  } else if (acc === 'cap'){
+    accEl = `<g transform="translate(256,96)">
+      <path d="M-92 22 q0 -72 92 -72 q92 0 92 72 Z" fill="${acc_c}"/>
+      <rect x="-112" y="16" width="176" height="20" rx="10" fill="${acc_c}"/>
+      <circle cx="0" cy="-50" r="11" fill="${dark}"/>
+    </g>`;
+  } else if (acc === 'bell'){
+    accEl = `<g><path d="M150 292 q106 40 212 0 l0 24 q-106 40 -212 0 Z" fill="#d92b45"/>
+      <circle cx="256" cy="322" r="22" fill="url(#${id}acc)"/><circle cx="249" cy="315" r="6" fill="#fff6cf" opacity=".8"/></g>`;
+  }
+
+  const sparkles = `
+    <path d="M92 108 l0 18 M83 117 l18 0" stroke="${acc_c}" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <path d="M430 132 l0 14 M423 139 l14 0" stroke="${acc_c}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="${id}bg" cx="50%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="${pal.bg1}"/><stop offset="100%" stop-color="${pal.bg2}"/>
+    </radialGradient>
+    <linearGradient id="${id}fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${fur}"/><stop offset="100%" stop-color="${fur2}"/>
+    </linearGradient>
+    <radialGradient id="${id}acc" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff8dc"/><stop offset="55%" stop-color="${acc_c}"/><stop offset="100%" stop-color="${pal.dark}"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#${id}bg)"/>
+  <circle cx="256" cy="238" r="166" fill="${acc_c}" opacity=".055"/>
+  <circle cx="256" cy="238" r="126" fill="${acc_c}" opacity=".06"/>
+  ${ears}
+  ${face}
+  ${accEl}
+  ${sparkles}
+  <text x="256" y="486" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="40" font-weight="800" letter-spacing="5" fill="${acc_c}">${tick.slice(0,10)}</text>
+</svg>`;
+}
+
+/* ---------------- descriptions ---------------- */
+const DESC = {
+  en: [
+    t => `The ${t.name} doesn't read charts.\n\nIt sleeps, waits for fish, and somehow always ends up ahead. People panic sell — it collects. People call it dead — it keeps going.\n\n$${t.tick} is one ${t.animal}, one nest, one stroke of luck. It never explains why it works.`,
+    t => `Nobody knows where ${t.name} came from.\n\nNo roadmap, no whitepaper, no team. Just a ${t.animal} that showed up one morning and refused to leave.\n\n$${t.tick} — the whole thesis is in the name.`,
+    t => `${t.name} was supposed to be a joke.\n\nThen it wasn't. ${t.animal} still doesn't care about your leverage. It just keeps being there, every single day.\n\n$${t.tick} · three words, one animal, zero promises.`
+  ],
+  id: [
+    t => `${t.name} ngga baca chart.\n\nDia cuma tidur, nunggu ikan, dan entah gimana selalu selangkah di depan. Orang panik jualan — dia yang ambil. Orang bilang mati — dia jalan terus.\n\n$${t.tick} satu ${t.animal}, satu sarang, satu keberuntungan.`
+  ],
+  cn: [
+    t => `${t.name}不看K线。\n\n它只是睡觉、等鱼，然后不知怎么就总是走在前面。有人恐慌抛售，它照单全收；有人说它死了，它只是继续走着。\n\n$${t.tick} —— 一只${t.animal}，一个窝，一次好运。它从不解释自己为什么灵。`
+  ]
+};
+
+/* ---------------- generate ---------------- */
+let lang = 'en';
+let current = null;
+
+function generate(){
+  const bank = NAMES[lang] || NAMES.en;
+  const a = pick(bank.a), b = pick(bank.b);
+  const animalKey = b.toLowerCase();
+  const animal = /cat|kucing|猫/.test(b) ? 'cat'
+    : /frog|katak|青蛙/.test(b) ? 'frog'
+    : /bear|beruang|熊/.test(b) ? 'bear'
+    : /ghost|hantu|幽灵/.test(b) ? 'ghost'
+    : /peng|ping|企鹅/.test(b) ? 'penguin'
+    : /whale|paus|鲸/.test(b) ? 'whale'
+    : pick(ANIMALS);
+
+  const tick = (lang === 'cn' ? pick(NAMES.cn.tick) : pick(bank.tick)).slice(0, 8).toUpperCase();
+  const pal = pick(PALETTES);
+  const acc = pick(ACCESSORIES);
+  const seed = (Math.floor(Math.random() * 0xffffffff)) >>> 0;
+
+  const spec = { name: `${a} ${b}`, tick, animal, pal, acc, seed };
+  const html = svgLogo(spec);
+  const descs = DESC[lang] || DESC.en;
+  const desc = pick(descs)({ name: spec.name, tick, animal });
+
+  current = { ...spec, desc, html };
+
+  document.getElementById('art').innerHTML = html +
+    `<div class="tools"><button id="dl">⬇ svg</button><button id="cpsvg">copy svg</button></div>`;
+  document.getElementById('name').textContent = spec.name;
+  document.getElementById('ticker').textContent = '$' + tick;
+  document.getElementById('desc').textContent = desc;
+  document.getElementById('tags').innerHTML =
+    [`animal: ${animal}`, `palette: ${PALETTES.indexOf(pal)+1}`, `acc: ${acc}`, `seed: ${seed}`]
+      .map(x => `<span class="tag">${x}</span>`).join('');
+
+  document.getElementById('dl').onclick = () => {
+    const blob = new Blob([html], { type: 'image/svg+xml' });
+    const a2 = document.createElement('a');
+    a2.href = URL.createObjectURL(blob);
+    a2.download = tick.toLowerCase() + '-logo.svg';
+    a2.click();
+  };
+  document.getElementById('cpsvg').onclick = () => { navigator.clipboard.writeText(html); toast('svg copied ✓'); };
+}
+
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1400);
+}
+
+document.getElementById('gen').onclick = generate;
+document.getElementById('cpdesc').onclick = () => {
+  if (!current) return;
+  navigator.clipboard.writeText(current.desc);
+  toast('description copied ✓');
+};
+document.getElementById('lang').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  lang = b.dataset.l;
+  [...document.querySelectorAll('#lang button')].forEach(x => x.classList.toggle('on', x === b));
+  generate();
+};
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); generate(); }
+});
+
+generate();
+</script>
+</body>
+</html>
