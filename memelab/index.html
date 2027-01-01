@@ -151,7 +151,7 @@ const NAMES = {
 };
 
 /* ---------------- logos ---------------- */
-const ANIMALS = ['cat','frog','bear','ghost','penguin','whale'];
+const ANIMALS = ['cat','frog','bear','ghost','penguin','whale','moth','snail','crab','duck'];
 const PALETTES = [
   { fur:'#ffffff', fur2:'#e8e1f0', accent:'#ffd166', dark:'#1b1330', bg1:'#2a1f4d', bg2:'#0a0716' },
   { fur:'#96fce4', fur2:'#4fd4b6', accent:'#ffd78a', dark:'#07231f', bg1:'#0f2a2c', bg2:'#050b0d' },
@@ -251,6 +251,63 @@ function svgLogo(spec){
       <path d="M250 104 q-10 -40 16 -56 M262 104 q16 -34 46 -40" stroke="${acc_c}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
   }
 
+
+  if (animal === 'moth'){
+    face = `
+      <g opacity=".95">
+        <path d="M256 250 q-96 -104 -156 -66 q-6 78 74 106 q46 18 82 -40 Z" fill="url(#${id}fur)" opacity=".85"/>
+        <path d="M256 250 q96 -104 156 -66 q6 78 -74 106 q-46 18 -82 -40 Z" fill="url(#${id}fur)" opacity=".85"/>
+        <path d="M256 286 q-72 76 -120 44 q-2 -52 56 -72 q42 -14 64 28 Z" fill="url(#${id}fur)" opacity=".6"/>
+        <path d="M256 286 q72 76 120 44 q2 -52 -56 -72 q-42 -14 -64 28 Z" fill="url(#${id}fur)" opacity=".6"/>
+      </g>
+      <ellipse cx="256" cy="262" rx="34" ry="86" fill="${dark}" opacity=".9"/>
+      <path d="M236 190 q-24 -46 -54 -58" stroke="${acc_c}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M276 190 q24 -46 54 -58" stroke="${acc_c}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="238" cy="226" r="13" fill="${acc_c}"/><circle cx="274" cy="226" r="13" fill="${acc_c}"/>
+      <circle cx="238" cy="226" r="5" fill="${dark}"/><circle cx="274" cy="226" r="5" fill="${dark}"/>
+      <path d="M186 264 q22 22 44 0" stroke="${pal.bg2}" stroke-width="5" fill="none" opacity=".5"/>
+      <path d="M326 264 q-22 22 -44 0" stroke="${pal.bg2}" stroke-width="5" fill="none" opacity=".5"/>`;
+  }
+  if (animal === 'snail'){
+    face = `
+      <path d="M118 352 q42 -26 96 -6 q22 8 42 -6 q20 14 42 6 q54 -20 96 6 q-40 46 -138 46 q-98 0 -138 -46 Z" fill="url(#${id}fur)"/>
+      <path d="M256 258 q94 0 94 74 q0 46 -94 46 q-94 0 -94 -46 q0 -74 94 -74 Z" fill="url(#${id}fur)"/>
+      <path d="M256 272 q70 0 70 54 q0 34 -70 34 q-70 0 -70 -34 q0 -54 70 -54 Z" fill="${acc_c}" opacity=".35"/>
+      <path d="M256 300 a36 36 0 1 1 -26 62" fill="none" stroke="${dark}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M186 210 q-10 -52 14 -70" stroke="url(#${id}fur)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M326 210 q10 -52 -14 -70" stroke="url(#${id}fur)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="200" cy="136" r="18" fill="url(#${id}fur)"/><circle cx="312" cy="136" r="18" fill="url(#${id}fur)"/>
+      <circle cx="200" cy="136" r="8" fill="${dark}"/><circle cx="312" cy="136" r="8" fill="${dark}"/>
+      <path d="M228 224 q28 16 56 0" stroke="${dark}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  }
+  if (animal === 'crab'){
+    face = `
+      <ellipse cx="256" cy="248" rx="140" ry="104" fill="url(#${id}fur)"/>
+      <path d="M116 214 q-60 -22 -66 -70 q54 -6 82 42" fill="url(#${id}fur)"/>
+      <path d="M396 214 q60 -22 66 -70 q-54 -6 -82 42" fill="url(#${id}fur)"/>
+      <path d="M132 300 q-46 20 -60 62" stroke="url(#${id}fur)" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M380 300 q46 20 60 62" stroke="url(#${id}fur)" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M196 160 l0 -30" stroke="${dark}" stroke-width="10" stroke-linecap="round"/>
+      <path d="M316 160 l0 -30" stroke="${dark}" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="196" cy="124" r="20" fill="#fff"/><circle cx="316" cy="124" r="20" fill="#fff"/>
+      <circle cx="196" cy="124" r="10" fill="${dark}"/><circle cx="316" cy="124" r="10" fill="${dark}"/>
+      <path d="M206 268 q50 34 100 0" stroke="${dark}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="164" cy="252" r="10" fill="${acc_c}" opacity=".5"/>
+      <circle cx="348" cy="252" r="10" fill="${acc_c}" opacity=".5"/>`;
+  }
+  if (animal === 'duck'){
+    face = `
+      <ellipse cx="256" cy="212" rx="118" ry="108" fill="url(#${id}fur)"/>
+      <ellipse cx="210" cy="192" rx="18" ry="24" fill="${dark}"/>
+      <ellipse cx="302" cy="192" rx="18" ry="24" fill="${dark}"/>
+      <circle cx="204" cy="184" r="6" fill="#fff"/><circle cx="296" cy="184" r="6" fill="#fff"/>
+      <path d="M196 236 q60 -24 120 0 q-28 42 -60 42 q-32 0 -60 -42 Z" fill="${acc_c}"/>
+      <path d="M214 250 q42 22 84 0" stroke="${pal.dark}" stroke-width="5" fill="none" opacity=".5"/>
+      <ellipse cx="256" cy="368" rx="126" ry="86" fill="url(#${id}fur)"/>
+      <path d="M128 330 q-52 -12 -46 -52" stroke="url(#${id}fur)" stroke-width="26" fill="none" stroke-linecap="round"/>
+      <path d="M384 330 q52 -12 46 -52" stroke="url(#${id}fur)" stroke-width="26" fill="none" stroke-linecap="round"/>`;
+  }
+
   /* accessory */
   if (acc === 'coin'){
     accEl = `<g transform="translate(408,300) rotate(8)">
@@ -300,12 +357,19 @@ function svgLogo(spec){
   <rect width="512" height="512" rx="96" fill="url(#${id}bg)"/>
   <circle cx="256" cy="238" r="166" fill="${acc_c}" opacity=".055"/>
   <circle cx="256" cy="238" r="126" fill="${acc_c}" opacity=".06"/>
+  <g opacity=".55">
+    <circle cx="66" cy="70" r="3" fill="#ffffff"/><circle cx="120" cy="42" r="2" fill="#ffffff" opacity=".7"/>
+    <circle cx="428" cy="54" r="3" fill="#ffffff"/><circle cx="468" cy="104" r="2" fill="#ffffff" opacity=".6"/>
+    <circle cx="38" cy="176" r="2" fill="#ffffff" opacity=".5"/><circle cx="482" cy="228" r="2" fill="#ffffff" opacity=".5"/>
+    <circle cx="56" cy="330" r="2.5" fill="#ffffff" opacity=".45"/><circle cx="454" cy="352" r="2" fill="#ffffff" opacity=".5"/>
+    <circle cx="150" cy="430" r="2" fill="#ffffff" opacity=".35"/><circle cx="372" cy="452" r="2" fill="#ffffff" opacity=".4"/>
+  </g>
+  <ellipse cx="256" cy="452" rx="150" ry="18" fill="#000000" opacity=".28"/>
   ${ears}
   ${face}
   ${accEl}
+  <path d="M256 92 q128 0 128 128" fill="none" stroke="${acc_c}" stroke-width="6" opacity=".18" stroke-linecap="round"/>
   ${sparkles}
-  <text x="256" y="486" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
-        font-size="40" font-weight="800" letter-spacing="5" fill="${acc_c}">${tick.slice(0,10)}</text>
 </svg>`;
 }
 
@@ -338,6 +402,17 @@ function generate(){
     : /ghost|hantu|幽灵/.test(b) ? 'ghost'
     : /peng|ping|企鹅/.test(b) ? 'penguin'
     : /whale|paus|鲸/.test(b) ? 'whale'
+    : /moth|ngengat|蛾/.test(b) ? 'moth'
+    : /snail|siput|蜗牛/.test(b) ? 'snail'
+    : /crab|kepiting|螃蟹/.test(b) ? 'crab'
+    : /duck|bebek|鸭/.test(b) ? 'duck'
+    : /pigeon|merpati|鸽子/.test(b) ? 'penguin'
+    : /sardine|sarden|沙丁/.test(b) ? 'whale'
+    : /hamster|仓鼠/.test(b) ? 'bear'
+    : /raccoon|rakun|浣熊/.test(b) ? 'bear'
+    : /otter|berang|水獭/.test(b) ? 'bear'
+    : /koala|考拉/.test(b) ? 'bear'
+    : /capybara|水豚/.test(b) ? 'bear'
     : pick(ANIMALS);
 
   const tick = (lang === 'cn' ? pick(NAMES.cn.tick) : pick(bank.tick)).slice(0, 8).toUpperCase();
